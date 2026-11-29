@@ -90,15 +90,15 @@ still respecting origin cache headers. The cache is shared at the edge, so do
 not use this setting for user-specific responses without adding a stricter
 cache policy.
 
-## zfb 7 setup
+## zfb 8 setup
 
-This example runs on the zfb 7.2.0 package family (`@takazudo/zfb`,
+This example runs on the zfb 8.0.0 package family (`@takazudo/zfb`,
 `@takazudo/zfb-runtime`, and `@takazudo/zfb-adapter-cloudflare`, pinned to one
 exact version):
 
 - **Node.js:** 24 or newer. zfb 5.0.0 raised `engines.node` to `>=24.0.0`
   (`package.json` `engines` and CI both use that floor).
-- **Bundler:** zfb 6 and 7 bundle with the embedded Rolldown bundler. This
+- **Bundler:** zfb 6 and later bundle with the embedded Rolldown bundler. This
   example does not set `ZFB_BUNDLER`, `ZFB_ROLLDOWN_PROTOTYPE`, or
   `ZFB_ESBUILD_BIN`.
 - **JSX:** pages compile with zfb's owned `zudo-react` runtime
@@ -113,9 +113,12 @@ exact version):
   `cloudflare/worker-entry.mjs` still wraps the adapter's generated
   `dist/_worker.js`. The `defineConfig` fields this example sets (`adapter`,
   `wind.spec`, `wind.reset`) and `getCloudflareContext()` are unchanged from
-  6.0.1. 7.0.0 suspended the Linux arm64 npm CLI carrier and 7.1.0 published
-  it again. This example does not set `trailingSlash`, so 7.2.0's dev-only
-  trailing-slash dispatch does not apply to the built Worker.
+  6.0.1. 8.0.0 removes the global content helpers (`getCollection`, `getEntry`,
+  snapshot types, `CollectionEntry`) and the `@takazudo/zfb-runtime`
+  `./snapshot` subpath; pages that read collections use `ctx.content` instead.
+  This example has no content collections and does not call `createPageRouter`
+  or `getStaticProps`, so that migration does not apply. It does not set
+  `trailingSlash`. The proxy route still sets `prerender = false`.
 
 ## Local run
 
