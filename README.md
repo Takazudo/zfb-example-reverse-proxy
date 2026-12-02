@@ -92,7 +92,7 @@ cache policy.
 
 ## zfb 8 setup
 
-This example runs on the zfb 8.0.0 package family (`@takazudo/zfb`,
+This example runs on the zfb 8.1.4 package family (`@takazudo/zfb`,
 `@takazudo/zfb-runtime`, and `@takazudo/zfb-adapter-cloudflare`, pinned to one
 exact version):
 
@@ -119,6 +119,18 @@ exact version):
   This example has no content collections and does not call `createPageRouter`
   or `getStaticProps`, so that migration does not apply. It does not set
   `trailingSlash`. The proxy route still sets `prerender = false`.
+  8.1.0 adds `injectHeadAssets = false` so a request-time page can skip the
+  automatic stylesheet and islands tags
+  ([zudo-front-builder#4914](https://github.com/Takazudo/zudo-front-builder/issues/4914),
+  closed by that opt-out). This example does not export it and never worked
+  around the injection: the index and 404 are prerendered, and the proxy route
+  returns a raw `Response`, which the router leaves untouched. 8.1.1 and 8.1.2
+  fix dev and SSR routing for injected `prerender: false` routes, `.well-known`
+  pages, and prerendered-vs-SSR priority; none of those shapes exist here.
+  8.1.4 preserves rendered output when copying public files and fixes
+  CommonMark reference links, soft breaks, and root-relative links in Markdown.
+  This example has no Markdown pages and no `public/` files, so those fixes do
+  not change its build.
 
 ## Local run
 
