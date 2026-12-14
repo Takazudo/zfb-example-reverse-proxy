@@ -3,9 +3,9 @@
  * Post-deploy smoke test for the live custom domain.
  *
  * A deploy can succeed while the site is still not reachable on its custom
- * domain, so `wrangler deploy` exiting 0 proves nothing about routing. This is
+ * domain, so `cf deploy --prebuilt --mode production` exiting 0 proves nothing about routing. This is
  * the only check that confirms the Worker is actually serving
- * zfb-example-reverse-proxy.takazudomodular.com.
+ * zfb-example-reverse-proxy.zudolab.dev.
  *
  * Three assertions:
  *   1. GET /                  -> 200 HTML carrying this site's content marker.
@@ -51,7 +51,7 @@
  *   SMOKE_REQUIRE_LIVE=1 node scripts/smoke.mjs   # no excuses for a live domain
  */
 
-const DEFAULT_BASE_URL = "https://zfb-example-reverse-proxy.takazudomodular.com";
+const DEFAULT_BASE_URL = "https://zfb-example-reverse-proxy.zudolab.dev";
 
 // Rendered by pages/index.tsx; verified against dist/index.html at build time.
 const CONTENT_MARKER = "Reverse proxy under /proxy/";

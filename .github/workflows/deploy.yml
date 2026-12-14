@@ -1,27 +1,5 @@
-# Cloudflare Workers (static assets) deploy for this zfb example.
-#
-#   build  — always runs (push + PR): install, typecheck, dispatch tests, zfb
-#            build, and a Wrangler dry-run. This is the L3 build-output gate; it
-#            needs no Cloudflare credentials, so a fresh clone/fork is green.
-#   deploy — push to `main` only: runs `wrangler deploy`, but SELF-SKIPS when
-#              * secrets.CLOUDFLARE_API_TOKEN is unset, or
-#              * wrangler.toml still holds a REPLACE_WITH_* placeholder id.
-#            So the repo never shows a red deploy before Cloudflare is wired up.
-#            It then smoke-tests the live custom domain with SMOKE_REQUIRE_LIVE=1:
-#            the domain is attached and serving, so failing to reach it is a
-#            regression, not pending setup. An httpbingo.org outage is still
-#            forgiven — a third party's downtime is not this deploy breaking.
-#
-# Enable deploys by adding, in repo Settings -> Secrets and variables -> Actions:
-#   CLOUDFLARE_API_TOKEN   token with Account · Workers Scripts: Edit
-#                          (+ Account Settings: Read), and — because this repo
-#                          serves production on the custom domain declared in
-#                          wrangler.toml's [[routes]] — Zone · Workers Routes:
-#                          Edit on the takazudomodular.com zone. This example
-#                          declares only the ASSETS binding, so no KV, AI, or D1
-#                          permissions are needed. `PROXY_ORIGIN` is a public
-#                          [vars] value, not a secret.
-#   CLOUDFLARE_ACCOUNT_ID  target Cloudflare account id
+# Build and validate on PRs without Cloudflare credentials. Deploy on main with existing
+# repository credentials; custom domains are managed in the Cloudflare dashboard.
 name: Deploy
 
 on:
@@ -31,7 +9,7 @@ on:
     branches: [main]
 
 # PR builds may cancel each other freely, but a push-to-main run must never be
-# cancelled: it runs `wrangler deploy` and then smokes the live domain, and
+# cancelled: it runs `cf deploy --prebuilt --mode production` and then smokes the live domain, and
 # interrupting that mid-flight leaves the Worker in an unknown/partial state.
 # Pushes to main therefore queue instead of pre-empting. Note this must live at
 # the WORKFLOW level: a workflow-level cancel kills the whole run, so a job-level
@@ -74,7 +52,7 @@ jobs:
       - name: Test Worker against local mock upstream
         run: pnpm test:local
       - name: Validate Worker bundle and configuration
-        run: pnpm check:worker
+        run: pnpm package:cloudflare && pnpm check:worker
 
   deploy:
     name: Deploy to Cloudflare Workers
@@ -104,9 +82,6 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::notice::CLOUDFLARE_API_TOKEN is not set — skipping deploy. Add it and CLOUDFLARE_ACCOUNT_ID in repo Settings to enable deploys."
             echo "ready=false" >> "$GITHUB_OUTPUT"
-          elif grep -q "REPLACE_WITH" wrangler.toml; then
-            echo "::notice::wrangler.toml still has a REPLACE_WITH_* placeholder — provision the resource, commit the real id, then deploy will run."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -115,8 +90,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy
-      # Only `wrangler deploy` exiting 0 is not evidence the site is reachable on
+        run: pnpm package:cloudflare && pnpm exec cf deploy --prebuilt --mode production
+      # Only `cf deploy --prebuilt --mode production` exiting 0 is not evidence the site is reachable on
       # its custom domain — this step is. It still degrades an httpbingo.org
       # outage to a ::warning:: (a third party's downtime is not our deploy
       # breaking), but SMOKE_REQUIRE_LIVE retires the "not attached yet" excuse:

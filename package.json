@@ -6,22 +6,26 @@
     "predev": "rm -rf build dist .zfb output worker",
     "dev": "zfb dev",
     "build": "zfb build",
-    "preview": "zfb preview",
+    "preview": "node scripts/stage-assets.mjs && cf dev --mode preview -- --host 127.0.0.1 --port 4321",
     "typecheck": "zfb check",
     "test": "node --test cloudflare/*.test.mjs",
-    "check:worker": "wrangler deploy --dry-run",
+    "check:worker": "node scripts/assert-worker-package.mjs && cf deploy --prebuilt --mode production --dry-run",
     "smoke": "node scripts/smoke.mjs",
-    "test:local": "node scripts/test-local.mjs"
+    "test:local": "node scripts/stage-assets.mjs && node scripts/test-local.mjs",
+    "package:cloudflare": "node scripts/stage-assets.mjs && cf build --mode production"
   },
   "dependencies": {
-    "@takazudo/zfb": "8.1.4",
-    "@takazudo/zfb-adapter-cloudflare": "8.1.4",
-    "@takazudo/zfb-runtime": "8.1.4"
+    "@takazudo/zfb": "9.0.3",
+    "@takazudo/zfb-adapter-cloudflare": "9.0.3",
+    "@takazudo/zfb-runtime": "9.0.3"
   },
   "devDependencies": {
     "@types/node": "^22.19.17",
     "typescript": "^5.9.3",
-    "wrangler": "4.85.0"
+    "cf": "1.1.0",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "vite": "8.4.2",
+    "ignore": "7.0.5"
   },
   "packageManager": "pnpm@10.34.1",
   "engines": {
