@@ -85,28 +85,15 @@ export async function withLocalWorker(project, check) {
   });
   const upstreamPort = await listen(upstream);
   const port = await freePort();
-  const inspectorPort = await freePort();
   const origin = `http://127.0.0.1:${upstreamPort}`;
   const base = `http://127.0.0.1:${port}`;
   const child = spawn(
-    process.execPath,
-    [
-      resolve(project, "node_modules/wrangler/bin/wrangler.js"),
-      "dev",
-      "--local",
-      "--ip",
-      "127.0.0.1",
-      "--port",
-      String(port),
-      "--inspector-port",
-      String(inspectorPort),
-      "--var",
-      `PROXY_ORIGIN:${origin}`,
-    ],
+    "pnpm",
+    ["exec", "cf", "dev", "--mode", "preview", "--", "--host", "127.0.0.1", "--port", String(port)],
     {
       cwd: project,
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+      env: { ...process.env, LOCAL_TEST_PROXY_ORIGIN: origin },
     },
   );
   let logs = "";
