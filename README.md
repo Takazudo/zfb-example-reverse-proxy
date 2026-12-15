@@ -93,8 +93,9 @@ This example runs on the zfb 9.0.3 package family (`@takazudo/zfb`,
 `@takazudo/zfb-runtime`, and `@takazudo/zfb-adapter-cloudflare`, pinned to one
 exact version):
 
-- **Node.js:** 24 or newer. zfb 5.0.0 raised `engines.node` to `>=24.0.0`
-  (`package.json` `engines` and CI both use that floor).
+- **Node.js:** 26.15.0 or newer (`engines.node` `>=26.15.0`, CI
+  `node-version: 26.15.0`). **pnpm:** 12.29.0 (`packageManager`).
+  zfb 5.0.0 raised the packages' own `engines.node` to `>=24.0.0`.
 - **Bundler:** zfb 6 and later bundle with the embedded Rolldown bundler. This
   example does not set `ZFB_BUNDLER`, `ZFB_ROLLDOWN_PROTOTYPE`, or
   `ZFB_ESBUILD_BIN`.
