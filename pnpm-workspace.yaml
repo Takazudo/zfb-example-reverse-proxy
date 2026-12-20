@@ -4,3 +4,7 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: true
   workerd: true
+
+# Vite+ aliases `vite` to its core so @cloudflare/vite-plugin and cf share one copy.
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001

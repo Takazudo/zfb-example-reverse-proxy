@@ -14,6 +14,8 @@ The existing GitHub Actions deployment uses `CLOUDFLARE_API_TOKEN` and
 Scripts edit access and Account Settings read access. Alias changes are made separately in the dashboard.
 These GitHub Actions secrets are separate from any Worker runtime secret.
 
+Use Node.js 26.13.1 and pnpm 12.26.0 (`mise install`).
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
