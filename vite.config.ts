@@ -1,5 +1,5 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 // ZFB builds the site first. Only the staged public files enter Vite's
 // client environment; private Worker modules enter its server graph.

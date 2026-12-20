@@ -49,9 +49,10 @@ TARGET=${1:-$(npm view @takazudo/zfb dist-tags.latest)}
 - The floor is **3.0.0**: this repo was migrated to the zfb 3 contracts
   (zudo-react JSX, zudo-wind reset) and never goes back to the 2.x line.
 - Since **5.0.0** the packages require Node.js >= 24 (`engines.node`). This
-  example's toolchain pin is newer: `engines.node` `>=26.15.0`, CI
-  `node-version: 26.15.0`, and `packageManager` `pnpm@12.29.0`. Keep those
-  pins when bumping zfb.
+  example's toolchain pin matches zudo-front-builder: `engines.node`
+  `>=26.13.1`, CI `node-version: 26.13.1`, `packageManager` `pnpm@12.26.0`,
+  and `mise.toml` Node.js `26.13.1` / pnpm `12.26.0`. Keep those pins when
+  bumping zfb.
 - zfb 6 removes `ZFB_BUNDLER`, `ZFB_ROLLDOWN_PROTOTYPE`, and `ZFB_ESBUILD_BIN`;
   this example does not set them.
 - **A major bump (e.g. 3.x → 4.0.0) is a migration, not a version edit.** Read

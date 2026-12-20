@@ -87,15 +87,16 @@ still respecting origin cache headers. The cache is shared at the edge, so do
 not use this setting for user-specific responses without adding a stricter
 cache policy.
 
-## zfb 9 setup
+## zfb 10 setup
 
-This example runs on the zfb 9.0.3 package family (`@takazudo/zfb`,
+This example runs on the zfb 10.0.1 package family (`@takazudo/zfb`,
 `@takazudo/zfb-runtime`, and `@takazudo/zfb-adapter-cloudflare`, pinned to one
 exact version):
 
-- **Node.js:** 26.15.0 or newer (`engines.node` `>=26.15.0`, CI
-  `node-version: 26.15.0`). **pnpm:** 12.29.0 (`packageManager`).
-  zfb 5.0.0 raised the packages' own `engines.node` to `>=24.0.0`.
+- **Node.js:** 26.13.1 or newer (`engines.node` `>=26.13.1`, CI
+  `node-version: 26.13.1`, `mise.toml`). **pnpm:** 12.26.0 (`packageManager`,
+  `mise.toml`). zfb 5.0.0 raised the packages' own `engines.node` to `>=24.0.0`.
+  Local toolchain versions are managed with [mise](https://mise.jdx.dev/).
 - **Bundler:** zfb 6 and later bundle with the embedded Rolldown bundler. This
   example does not set `ZFB_BUNDLER`, `ZFB_ROLLDOWN_PROTOTYPE`, or
   `ZFB_ESBUILD_BIN`.
@@ -129,10 +130,16 @@ exact version):
   CommonMark reference links, soft breaks, and root-relative links in Markdown.
   This example has no Markdown pages and no `public/` files, so those fixes do
   not change its build.
+  10.0.0 writes static output under decoded UTF-8 paths. Route URLs keep the
+  canonical percent-encoded form, but each URL segment is decoded once for its
+  on-disk name. This example's pages are ASCII (`/`, `/404.html`, and the
+  request-time `/proxy/` route), so the built file names stay the same. 10.0.1
+  is a lockstep republish with no package-specific changes.
 
 ## Local run
 
-In this repo:
+Install Node.js 26.13.1 and pnpm 12.26.0 with mise (`mise install`), then in
+this repo:
 
 ```sh
 pnpm install
