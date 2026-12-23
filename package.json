@@ -15,9 +15,9 @@
     "package:cloudflare": "node scripts/stage-assets.mjs && cf build --mode production"
   },
   "dependencies": {
-    "@takazudo/zfb": "10.0.1",
-    "@takazudo/zfb-adapter-cloudflare": "10.0.1",
-    "@takazudo/zfb-runtime": "10.0.1"
+    "@takazudo/zfb": "10.1.0",
+    "@takazudo/zfb-adapter-cloudflare": "10.1.0",
+    "@takazudo/zfb-runtime": "10.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
