@@ -14,8 +14,8 @@ argument-hint: "[target-version, e.g. 3.0.1 — omit to use latest stable]"
 # Handle zfb Update — reverse-proxy
 
 This is a catch-all SSR reverse proxy for zfb on Cloudflare Workers Static
-Assets: requests under `/proxy/...` are forwarded to `PROXY_ORIGIN` (a `[vars]`
-entry in `wrangler.toml`), streaming method, path, query, and body upstream while
+Assets: requests under `/proxy/...` are forwarded to `PROXY_ORIGIN` (a text
+binding in `cloudflare.config.ts`), streaming method, path, query, and body upstream while
 stripping hop-by-hop and cookie/security headers.
 
 Bump every `@takazudo/*` package this repo depends on to the latest stable
@@ -100,7 +100,7 @@ Flag anything that touches a surface this example uses:
 | SSR route contract (`export const prerender = false`) | `pages/proxy/[...path].tsx` |
 | Catch-all dynamic route (`[...path]`) | `pages/proxy/[...path].tsx` |
 | zudo-wind reset + CSS pipeline | `styles/global.css` — authored CSS only, no utilities; its preflight-parity block (tap highlight, monospace stack) exists because `owned-v1` ≠ Tailwind preflight (zudo-front-builder#3382) |
-| CLI (`zfb dev/build/preview/check`) | `package.json` scripts, `wrangler.toml` |
+| CLI (`zfb dev/build/preview/check`) | `package.json` scripts, `cloudflare.config.ts` |
 
 Rule: adapt only if this project actually uses the changed feature. Internal zfb
 changes (Rust internals, docs, other frameworks) need no action — note and move on.
@@ -132,14 +132,14 @@ pnpm build       # pages build cleanly, adapter writes dist/_worker.js + dist/.a
 pnpm typecheck   # zfb check passes
 ```
 
-Also run `pnpm test` (route-aware dispatch) and `pnpm check:worker` (Wrangler
-dry-run — inspect its warnings, not only the exit code; a mis-scoped TOML key is
-silently ignored with a warning).
+Also run `pnpm test` (route-aware dispatch) and `pnpm check:worker` (`cf deploy
+--dry-run` — inspect its warnings, not only the exit code).
 
 `zfb dev` renders the static index but does not read `env.PROXY_ORIGIN`; check the
-proxy path with `pnpm build` then `pnpm exec wrangler dev` and the manual Wrangler
-checks in the README. Always pass an explicit free `--port` and `--inspector-port`
-(other sessions may hold the defaults) and kill the server afterwards.
+proxy path with `pnpm build`, then `node scripts/stage-assets.mjs && pnpm exec cf dev
+--mode preview -- --host 127.0.0.1 --port <port>` (what `pnpm preview` runs) and the
+manual checks in the README. Always pass an explicit free `--port` (other sessions
+may hold the defaults) and kill the server afterwards.
 
 Smoke only with an explicit local URL: `pnpm smoke http://127.0.0.1:<port>`. The
 default target is the live production domain — never smoke it by hand. "Smoke
@@ -153,8 +153,9 @@ Compare against the previous version side by side, not from memory:
    there. Diff the `dist` file sets (`_worker.js`, `_zfb_inner.mjs`,
    `.assetsignore`, `404.html` must all still exist) and the HTML: it should
    differ only in the stylesheet hash.
-2. Run both Workers with `wrangler dev` against a **controlled local upstream**
-   (`--var PROXY_ORIGIN:http://127.0.0.1:<port>`), then diff an HTTP matrix of
+2. Run both Workers with `cf dev --mode preview` against a **controlled local upstream**
+   (`LOCAL_TEST_PROXY_ORIGIN=http://127.0.0.1:<port>`, which `cloudflare.config.ts`
+   reads outside production), then diff an HTTP matrix of
    the two. The matrix covers:
    - methods and bodies, HEAD, and redirect rewriting (same-origin, relative,
      cross-origin);
