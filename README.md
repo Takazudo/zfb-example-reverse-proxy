@@ -89,7 +89,7 @@ cache policy.
 
 ## zfb 10 setup
 
-This example runs on the zfb 10.0.1 package family (`@takazudo/zfb`,
+This example runs on the zfb 10.1.0 package family (`@takazudo/zfb`,
 `@takazudo/zfb-runtime`, and `@takazudo/zfb-adapter-cloudflare`, pinned to one
 exact version):
 
